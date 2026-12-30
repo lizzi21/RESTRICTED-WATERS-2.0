@@ -12,6 +12,6 @@ export default function StepRail({voice,steps,page,onPage,playingStep,selected,o
         </button>;
       })}
     </div>
-    <button className="rail-page" onClick={()=>onPage((page+1)%2)} aria-label={`Next page of ${voice} steps`} title="Switch between steps 1–8 / 9–16">{page===0?'01—08':'09—16'} · ↔</button>
+    <button className="rail-page" onClick={()=>onPage((page+1)%2)} aria-label={`Show steps ${page===0?'9–16':'1–8'} of ${voice}`} title="Switch between steps 1–8 and 9–16"><svg aria-hidden="true" width="13" height="12" viewBox="0 0 16 16" fill="none" style={{display:"block",margin:"0 auto"}}><path d="M2 5h11m0 0-3-3m3 3-3 3M14 11H3m0 0 3-3m-3 3 3 3" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"/></svg></button>
   </aside>;
 }
