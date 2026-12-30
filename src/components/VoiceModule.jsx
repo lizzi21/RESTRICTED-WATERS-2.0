@@ -10,7 +10,6 @@ export default function VoiceModule({id,number,title,settings,selected,effectsOp
     <div className="voice-heading">
       <button className="voice-power" aria-label={`${title} ${settings.muted?'enable':'mute'}`} title="Mute / unmute" aria-pressed={!settings.muted} onClick={()=>onSetting(id,'muted',!settings.muted)}><span className={settings.muted?'off':''}/></button>
       <button className="voice-name" title="Open advanced effects" aria-expanded={effectsOpen} aria-controls={`fx-${id}`} onClick={()=>{onSelect(id);onEffects(id)}}>{title}</button>
-      <button className={`voice-fx ${effectsOpen?'is-open':''}`} title={`Open ${title} effects`} aria-label={`${title} effects`} aria-expanded={effectsOpen} aria-controls={`fx-${id}`} onClick={()=>{onSelect(id);onEffects(id)}}>FX</button>
     </div>
     <span className="voice-index">CH {number}</span>
     <div className="voice-knobs">

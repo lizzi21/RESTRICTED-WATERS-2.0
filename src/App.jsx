@@ -166,6 +166,6 @@ export default function App() {
     </div>}
     {openEditor && <ScoreDrawer score={score} selected={selected} onClose={() => setOpenEditor(false)} onSelect={selectStep} onRest={selectRest} onNote={(v, i, n) => setScore(old => programNote(old, v, i, n))} onDuration={(v, i) => setScore(old => cycleDuration(old, v, i))} />}
     {audioError && <div className="error-toast" role="alert">{audioError}</div>}
-    {fxOpen && <FxDrawer voice={fxOpen} title={VOICE_NAMES[fxOpen]} settings={settings[fxOpen]} onChange={(field, value) => setVoiceField(fxOpen, field, value)} onAudition={() => hearFx(fxOpen)} onClose={() => setFxOpen(null)} />}
+    {fxOpen && <FxDrawer voice={fxOpen} title={VOICE_NAMES[fxOpen]} settings={settings[fxOpen]} onChange={(field, value) => setVoiceField(fxOpen, field, value)} />}
   </main>;
 }
