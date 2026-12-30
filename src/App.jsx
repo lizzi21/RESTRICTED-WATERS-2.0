@@ -61,6 +61,15 @@ export default function App() {
   useEffect(() => { engine.current?.setEasing(easing); }, [easing]);
   useEffect(() => () => { engine.current?.dispose(); }, []);
   const setVoiceField = (voice, field, value) => setSettings(old => ({ ...old, [voice]: { ...old[voice], [field]: value } }));
+  const hearFx = useCallback(async voice => {
+    if (sceneRef.current.settings[voice]?.muted) { setMessage(`${VOICE_NAMES[voice]} / MUTED`); return; }
+    try {
+      const a = await ready();
+      const note = sceneRef.current.score[voice].find(step => step.notes.length)?.notes || (voice === 'nature' ? ['C3'] : ['C5']);
+      a.preview(voice, note);
+      setMessage(`${VOICE_NAMES[voice]} / FX PREVIEW`);
+    } catch { }
+  }, [ready]);
 
   const selectStep = useCallback(async (voice, index) => {
     setActiveVoice(voice); setSelected({ voice, index }); setMessage(`${VOICE_NAMES[voice]} / STEP ${String(index + 1).padStart(2, '0')}`);
@@ -69,7 +78,10 @@ export default function App() {
   const selectRest = (voice, index) => setScore(old => toggleRest(old, voice, index));
   const mod = (voice, mode) => {
     const updated = mutate(sceneRef.current.score, voice, mode);
-    setScore(old => mutate(old, voice, mode));
+    // Generate RANDOM exactly once; preview, UI and transport must share the same notes.
+    sceneRef.current = { ...sceneRef.current, score: updated };
+    setScore(updated);
+    engine.current?.updateScore(updated);
     setActiveVoice(voice);
     setFeedback({ voice, mode, stamp: Date.now() });
     setMessage(`${VOICE_NAMES[voice]} / ${mode.toUpperCase()}`);
@@ -77,7 +89,7 @@ export default function App() {
     if (nextNote?.length) engine.current?.preview(voice, nextNote);
   };
   useEffect(() => { if (!feedback) return; const id = setTimeout(() => setFeedback(null), 1150); return () => clearTimeout(id); }, [feedback]);
-
+  // Refs keep global keyboard listeners up to date without reattaching on every tick.
   const actions = useRef({});
   actions.current = { play, stop, playing, openEditor, activeVoice, selected, octave, score, easing, settings, ready };
   useEffect(() => {
@@ -121,9 +133,9 @@ export default function App() {
       </div>
       <StepRail voice="pearl" steps={score.pearl} page={page.pearl} onPage={n => setPage(p => ({ ...p, pearl: n }))} selected={selected} playingStep={playingStep} onSelect={selectStep} onRest={selectRest} />
       <StepRail voice="glass" steps={score.glass} page={page.glass} onPage={n => setPage(p => ({ ...p, glass: n }))} selected={selected} playingStep={playingStep} onSelect={selectStep} onRest={selectRest} />
-      <VoiceModule id="nature" number="03" title="ENVIRONMENT" settings={settings.nature} selected={activeVoice === 'nature'} onSelect={setActiveVoice} onSetting={setVoiceField} onEffects={v => setFxOpen(s => s === v ? null : v)} />
-      <VoiceModule id="pearl" number="01" title="PEARL PLUCK" settings={settings.pearl} selected={activeVoice === 'pearl'} onSelect={setActiveVoice} onSetting={setVoiceField} onEffects={v => setFxOpen(s => s === v ? null : v)} />
-      <VoiceModule id="glass" number="02" title="GLASS KEYS" settings={settings.glass} selected={activeVoice === 'glass'} onSelect={setActiveVoice} onSetting={setVoiceField} onEffects={v => setFxOpen(s => s === v ? null : v)} />
+      <VoiceModule id="nature" number="03" title="ENVIRONMENT" settings={settings.nature} selected={activeVoice === 'nature'} effectsOpen={fxOpen === 'nature'} onSelect={setActiveVoice} onSetting={setVoiceField} onEffects={v => setFxOpen(s => s === v ? null : v)} />
+      <VoiceModule id="pearl" number="01" title="PEARL PLUCK" settings={settings.pearl} selected={activeVoice === 'pearl'} effectsOpen={fxOpen === 'pearl'} onSelect={setActiveVoice} onSetting={setVoiceField} onEffects={v => setFxOpen(s => s === v ? null : v)} />
+      <VoiceModule id="glass" number="02" title="GLASS KEYS" settings={settings.glass} selected={activeVoice === 'glass'} effectsOpen={fxOpen === 'glass'} onSelect={setActiveVoice} onSetting={setVoiceField} onEffects={v => setFxOpen(s => s === v ? null : v)} />
       <section className="easing-module controls-group" aria-label="Easing controls">
         <div className="module-heading">EASING</div>
         <div className="easing-buttons">
@@ -154,6 +166,6 @@ export default function App() {
     </div>}
     {openEditor && <ScoreDrawer score={score} selected={selected} onClose={() => setOpenEditor(false)} onSelect={selectStep} onRest={selectRest} onNote={(v, i, n) => setScore(old => programNote(old, v, i, n))} onDuration={(v, i) => setScore(old => cycleDuration(old, v, i))} />}
     {audioError && <div className="error-toast" role="alert">{audioError}</div>}
-    {fxOpen && <FxDrawer voice={fxOpen} title={VOICE_NAMES[fxOpen]} settings={settings[fxOpen]} onChange={(field, value) => setVoiceField(fxOpen, field, value)} onClose={() => setFxOpen(null)} />}
+    {fxOpen && <FxDrawer voice={fxOpen} title={VOICE_NAMES[fxOpen]} settings={settings[fxOpen]} onChange={(field, value) => setVoiceField(fxOpen, field, value)} onAudition={() => hearFx(fxOpen)} onClose={() => setFxOpen(null)} />}
   </main>;
 }
