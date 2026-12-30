@@ -1,21 +1,19 @@
 {
-  "name": "restricted-waters-2-broadcast",
+  "name": "restricted-waters-2-living-score-svg",
+  "version": "8.0.0",
   "private": true,
-  "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview",
+    "preview": "vite preview --host 0.0.0.0",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "tone": "14.8.49"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "vite": "^5.4.11"
   }
 }
