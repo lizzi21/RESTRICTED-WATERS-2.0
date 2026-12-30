@@ -77,7 +77,7 @@ export default function App() {
     if (nextNote?.length) engine.current?.preview(voice, nextNote);
   };
   useEffect(() => { if (!feedback) return; const id = setTimeout(() => setFeedback(null), 1150); return () => clearTimeout(id); }, [feedback]);
-  // Refs keep global keyboard listeners up to date without reattaching on every tick.
+
   const actions = useRef({});
   actions.current = { play, stop, playing, openEditor, activeVoice, selected, octave, score, easing, settings, ready };
   useEffect(() => {
